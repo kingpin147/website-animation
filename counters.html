@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stats Counter Animation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ── Reset ── */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #101010;
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* ── Stats Section ── */
+        .stats-section {
+            padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 4vw, 4rem);
+            background: #101010;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* ═══════════════════════════════════════
+           CSS GRID — explicit column counts.
+           No unexpected wrapping like flexbox.
+        ═══════════════════════════════════════ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ── Individual Stat Card ── */
+        .stat-card {
+            text-align: center;
+            padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem);
+            position: relative;
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .stat-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stat-card:nth-child(1) {
+            transition-delay: 0.00s;
+        }
+
+        .stat-card:nth-child(2) {
+            transition-delay: 0.15s;
+        }
+
+        .stat-card:nth-child(3) {
+            transition-delay: 0.30s;
+        }
+
+        /* Vertical divider — desktop only */
+        .stat-card:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 15%;
+            height: 70%;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* ── Counter Number ── */
+        .counter-number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 6vw, 7rem);
+            font-weight: 400;
+            line-height: 1;
+            letter-spacing: 0.04em;
+            color: transparent;
+            -webkit-text-stroke: 1.5px #F73F26;
+            text-stroke: 1.5px #F73F26;
+            filter:
+                drop-shadow(0 0 6px rgba(247, 63, 38, 0.90)) drop-shadow(0 0 22px rgba(247, 63, 38, 0.40));
+            transition: filter 0.1s;
+        }
+
+        .suffix {
+            color: transparent;
+            -webkit-text-stroke: 1.5px #F73F26;
+            text-stroke: 1.5px #F73F26;
+        }
+
+        /* ── Label ── */
+        .counter-label {
+            margin-top: 0.6rem;
+            font-size: clamp(0.65rem, 1.4vw, 0.95rem);
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* ═══════════════════════════════════════
+           TABLET  ≤ 1100px  →  2 columns
+           (covers 1000px iframe)
+        ═══════════════════════════════════════ */
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stat-card::after {
+                display: none;
+            }
+
+            /* Row separator */
+            .stat-card:nth-child(1),
+            .stat-card:nth-child(2) {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                padding-bottom: 2rem;
+            }
+
+            /* 3rd card alone → full width, centred */
+            .stat-card:nth-child(3) {
+                grid-column: 1 / -1;
+            }
+
+            .counter-number {
+                font-size: clamp(2.8rem, 9vw, 5.5rem);
+            }
+
+            .counter-label {
+                font-size: clamp(0.7rem, 2vw, 0.9rem);
+            }
+        }
+
+        /* ═══════════════════════════════════════
+           MOBILE  ≤ 760px  →  1 column
+           (covers 750px iframe)
+        ═══════════════════════════════════════ */
+        @media (max-width: 760px) {
+            .stats-section {
+                padding: 2rem 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card:nth-child(1),
+            .stat-card:nth-child(2) {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                padding-bottom: 1.5rem;
+            }
+
+            .stat-card:nth-child(3) {
+                grid-column: auto;
+                border-bottom: none;
+            }
+
+            .stat-card::after {
+                display: none;
+            }
+
+            .counter-number {
+                font-size: clamp(3.5rem, 18vw, 5rem);
+            }
+
+            .counter-label {
+                font-size: 0.8rem;
+                letter-spacing: 0.08em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <!-- Stats Section -->
+    <section class="stats-section" id="stats">
+        <div class="stats-grid">
+
+            <!--
+                data-target  = the final number to count to
+                data-suffix  = text appended after the number (e.g. +, %, K)
+                data-duration= animation duration in ms (optional, default 2000)
+            -->
+            <div class="stat-card" data-target="10" data-suffix="+" data-duration="1800">
+                <div class="counter-number">
+                    <span class="count">0</span><span class="suffix">+</span>
+                </div>
+                <p class="counter-label">Years of Service</p>
+            </div>
+
+            <div class="stat-card" data-target="256" data-suffix="+" data-duration="2200">
+                <div class="counter-number">
+                    <span class="count">0</span><span class="suffix">+</span>
+                </div>
+                <p class="counter-label">Happy Customers</p>
+            </div>
+
+            <div class="stat-card" data-target="112" data-suffix="+" data-duration="2000">
+                <div class="counter-number">
+                    <span class="count">0</span><span class="suffix">+</span>
+                </div>
+                <p class="counter-label">Customer Satisfaction</p>
+            </div>
+
+        </div>
+    </section>
+
+    <script>
+        /**
+         * Easing function — ease-out cubic so numbers rush up fast then slow to finish
+         */
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - t, 3);
+        }
+
+        /**
+         * Animate a single counter element.
+         * @param {HTMLElement} card  - the .stat-card
+         */
+        function animateCounter(card) {
+            const countEl = card.querySelector('.count');
+            const target = parseInt(card.dataset.target, 10);
+            const duration = parseInt(card.dataset.duration || '2000', 10);
+            const startTime = performance.now();
+
+            function tick(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = easeOutCubic(progress);
+                const current = Math.round(eased * target);
+
+                countEl.textContent = current;
+
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    countEl.textContent = target; // ensure exact final value
+                }
+            }
+
+            requestAnimationFrame(tick);
+        }
+
+        /**
+         * IntersectionObserver — fires counter + fade-in when section scrolls into view.
+         * threshold: 0.3 → 30% of the card must be visible before triggering.
+         */
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const card = entry.target;
+                    card.classList.add('visible'); // fade-up animation
+                    animateCounter(card);          // start number count
+                    observer.unobserve(card);      // run only once
+                }
+            });
+        }, { threshold: 0.3 });
+
+        // Observe every stat card
+        document.querySelectorAll('.stat-card').forEach(card => observer.observe(card));
+    </script>
+</body>
+
+</html>

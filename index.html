@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feature Spotlight Animation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            overflow: hidden;
+        }
+
+        .feature-wrap {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Shared text style */
+        .bg-text {
+            display: block;
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.5rem, 16vw, 17rem);
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            user-select: none;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+        /* Layer 1: constant faint base text */
+        .bg-text-base {
+            color: rgba(255, 255, 255, 0.07);
+        }
+
+        /* Layer 2: animated spotlight — sits exactly on top of base */
+        .bg-text-light {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+
+            /* Gradient: transparent → bright → transparent
+               Edges are FULLY transparent so loop reset is invisible */
+            background: linear-gradient(to right,
+                    transparent 0%,
+                    transparent 38%,
+                    rgba(255, 255, 255, 0.45) 50%,
+                    transparent 62%,
+                    transparent 100%);
+            background-size: 300% 100%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+
+            /* 
+             * At each keyframe the spotlight center is ~1.5× off-screen,
+             * so the transparent edges are all that's visible → seamless loop.
+             */
+            animation: spotlight 5s linear infinite;
+        }
+
+        @keyframes spotlight {
+            from {
+                background-position: 150% center;
+            }
+
+            to {
+                background-position: -50% center;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .bg-text {
+                font-size: clamp(2rem, 18vw, 4rem);
+                letter-spacing: 0.03em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="feature-wrap">
+        <!-- Base: constant dim text -->
+        <span class="bg-text bg-text-base">FEATURE</span>
+        <!-- Overlay: moving spotlight, fully transparent at both ends → seamless loop -->
+        <span class="bg-text bg-text-light">FEATURE</span>
+    </div>
+</body>
+
+</html>
